@@ -1,10 +1,8 @@
 import nodemailer from 'nodemailer';
-import crypto from 'crypto';
-import { db } from './db';
 
 // Create a transporter for sending emails
 const createTransporter = () => {
-  return nodemailer.createTransport({
+  return nodemailer.createTransporter({
     service: 'gmail',
     auth: {
       user: process.env.EMAIL_USER || 'your-email@gmail.com',
@@ -16,70 +14,6 @@ const createTransporter = () => {
 // Generate a 6-digit OTP
 export const generateOTP = (): string => {
   return Math.floor(100000 + Math.random() * 900000).toString();
-};
-
-// Generate content hash for email deduplication
-const generateContentHash = (email: string, type: string, subject: string, content: string): string => {
-  return crypto.createHash('sha256')
-    .update(`${email}:${type}:${subject}:${content}`)
-    .digest('hex');
-};
-
-// Check if email was recently sent (cache hit)
-export const isEmailCached = async (email: string, type: string, subject: string, content: string): Promise<boolean> => {
-  try {
-    const contentHash = generateContentHash(email, type, subject, content);
-    const cacheEntry = await db.emailCache.findFirst({
-      where: {
-        email,
-        type,
-        content: contentHash,
-        expiresAt: {
-          gt: new Date() // Cache entry is still valid
-        }
-      }
-    });
-    return !!cacheEntry;
-  } catch (error) {
-    console.error('Error checking email cache:', error);
-    return false; // If cache check fails, allow sending
-  }
-};
-
-// Store email in cache
-export const cacheEmail = async (email: string, type: string, subject: string, content: string, expiresInMinutes: number = 5): Promise<void> => {
-  try {
-    const contentHash = generateContentHash(email, type, subject, content);
-    const expiresAt = new Date(Date.now() + expiresInMinutes * 60 * 1000);
-    
-    await db.emailCache.create({
-      data: {
-        email,
-        type,
-        subject,
-        content: contentHash,
-        expiresAt
-      }
-    });
-  } catch (error) {
-    console.error('Error caching email:', error);
-    // Don't throw error - caching failure shouldn't prevent email sending
-  }
-};
-
-// Clean up expired cache entries
-export const cleanupEmailCache = async (): Promise<void> => {
-  try {
-    await db.emailCache.deleteMany({
-      where: {
-        expiresAt: {
-          lt: new Date()
-        }
-      }
-    });
-  } catch (error) {
-    console.error('Error cleaning up email cache:', error);
-  }
 };
 
 // Send OTP email
@@ -121,13 +55,6 @@ export const sendOTPEmail = async (email: string, otp: string, name?: string): P
       </div>
     `;
 
-    // Check if this email was recently sent (cache hit)
-    const isCached = await isEmailCached(email, 'otp', subject, htmlContent);
-    if (isCached) {
-      console.log(`OTP email to ${email} was recently sent, skipping duplicate send`);
-      return true; // Return true as email was "sent" (cached)
-    }
-
     const transporter = createTransporter();
     
     const mailOptions = {
@@ -138,10 +65,6 @@ export const sendOTPEmail = async (email: string, otp: string, name?: string): P
     };
 
     await transporter.sendMail(mailOptions);
-    
-    // Cache the email to prevent duplicates (cache for 2 minutes)
-    await cacheEmail(email, 'otp', subject, htmlContent, 2);
-    
     return true;
   } catch (error) {
     console.error('Error sending OTP email:', error);
@@ -190,13 +113,6 @@ export const sendWelcomeEmail = async (email: string, name?: string): Promise<bo
       </div>
     `;
 
-    // Check if this email was recently sent (cache hit)
-    const isCached = await isEmailCached(email, 'welcome', subject, htmlContent);
-    if (isCached) {
-      console.log(`Welcome email to ${email} was recently sent, skipping duplicate send`);
-      return true; // Return true as email was "sent" (cached)
-    }
-
     const transporter = createTransporter();
     
     const mailOptions = {
@@ -207,10 +123,6 @@ export const sendWelcomeEmail = async (email: string, name?: string): Promise<bo
     };
 
     await transporter.sendMail(mailOptions);
-    
-    // Cache the email to prevent duplicates (cache for 1 hour)
-    await cacheEmail(email, 'welcome', subject, htmlContent, 60);
-    
     return true;
   } catch (error) {
     console.error('Error sending welcome email:', error);

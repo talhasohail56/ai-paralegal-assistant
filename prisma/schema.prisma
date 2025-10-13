@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -31,16 +31,4 @@ model EmailVerification {
   createdAt DateTime @default(now())
 
   @@map("email_verifications")
-}
-
-model EmailCache {
-  id        String   @id @default(cuid())
-  email     String
-  type      String   // 'otp', 'welcome', 'notification', etc.
-  subject   String
-  content   String   // Store email content hash for deduplication
-  sentAt    DateTime @default(now())
-  expiresAt DateTime // Cache expiration time
-
-  @@map("email_cache")
 }
