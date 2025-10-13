@@ -1,0 +1,20 @@
+# Copy this content to .env.local file
+
+# Supabase Database Configuration
+DATABASE_URL="postgresql://postgres:Strongchampion123!@db.zhjmazytzhcsqufoijow.supabase.co:5432/postgres"
+
+# JWT Secret for authentication
+JWT_SECRET="your_strong_jwt_secret_here_change_this_in_production"
+
+# Google OAuth Configuration
+GOOGLE_CLIENT_ID="341252536287-sv3jb02iug8opp2m33fp8q2k5tfo0kfd.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="your_google_client_secret_here"
+
+# Email Configuration (Gmail)
+EMAIL_HOST="smtp.gmail.com"
+EMAIL_PORT="587"
+EMAIL_USER="aiparalegalassistant@gmail.com"
+EMAIL_PASS="khiz ollg hysl toah"
+
+# AI Configuration
+GEMINI_API_KEY="your_gemini_api_key_here"
