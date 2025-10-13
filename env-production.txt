@@ -1,0 +1,12 @@
+# Production Environment Variables for Vercel
+# Copy these to your Vercel project settings
+
+DATABASE_URL=postgres://postgres.qlnzvkeouuxmhtoubgdj:ysG4ZQiHVl8KMldp@aws-1-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require&pgbouncer=true
+JWT_SECRET=328231d69d63ffdd6fa122051d4abe1efdecc8d672aaab02a1abb614605de63713d350a69ceeaa539cc49e499394cb251cad50198fbac03f0301a3ac639503bb
+GOOGLE_CLIENT_ID=341252536287-sv3jb02iug8opp2m33fp8q2k5tfo0kfd.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your_google_client_secret_here
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=aiparalegalassistant@gmail.com
+EMAIL_PASS=khiz ollg hysl toah
+GEMINI_API_KEY=your_gemini_api_key_here
