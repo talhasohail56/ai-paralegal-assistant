@@ -6,18 +6,72 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum Role {
+  USER
+  LAWYER
+  ADMIN
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  ANALYZED
+  FAILED
+}
+
+enum RiskSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ComplianceStatus {
+  COMPLIANT
+  NON_COMPLIANT
+  PARTIAL
+  PENDING
+}
+
+enum DocumentType {
+  CONTRACT
+  NDA
+  RENTAL_AGREEMENT
+  LEGAL_BRIEF
+  COMPLIANCE_REPORT
+  OTHER
+}
+
+// ==========================================
+// USER & AUTH MODELS
+// ==========================================
+
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String?
-  name      String?
-  isVerified Boolean @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String   @id @default(cuid())
+  email      String   @unique
+  password   String?
+  name       String?
+  role       Role     @default(USER)
+  isVerified Boolean  @default(false)
+  avatarUrl  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  documents        Document[]
+  chatSessions     ChatSession[]
+  complianceChecks ComplianceCheck[]
+  auditLogs        AuditLog[]
+  draftedDocuments DraftedDocument[]
 
   @@map("users")
 }
@@ -31,4 +85,228 @@ model EmailVerification {
   createdAt DateTime @default(now())
 
   @@map("email_verifications")
+}
+
+// ==========================================
+// DOCUMENT MODELS
+// ==========================================
+
+model Document {
+  id             String         @id @default(cuid())
+  userId         String
+  originalName   String
+  storagePath    String
+  mimeType       String
+  fileSize       Int
+  documentType   DocumentType   @default(OTHER)
+  status         DocumentStatus @default(UPLOADED)
+  extractedText  String?        @db.Text
+  summary        String?        @db.Text
+  pageCount      Int?
+  analysisResult Json?
+  riskScore      Float?
+  processingTime Float?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  // Relations
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clauses          Clause[]
+  risks            Risk[]
+  complianceChecks ComplianceCheck[]
+  embeddings       DocumentEmbedding[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([documentType])
+  @@map("documents")
+}
+
+model Clause {
+  id         String @id @default(cuid())
+  documentId String
+  clauseType String
+  text       String @db.Text
+  startPos   Int
+  endPos     Int
+  confidence Float
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  // Relations
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([clauseType])
+  @@map("clauses")
+}
+
+model Risk {
+  id          String       @id @default(cuid())
+  documentId  String
+  severity    RiskSeverity
+  category    String
+  description String       @db.Text
+  clause      String?      @db.Text
+  suggestion  String?      @db.Text
+  confidence  Float
+  position    Json?
+  createdAt   DateTime     @default(now())
+
+  // Relations
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([severity])
+  @@map("risks")
+}
+
+// ==========================================
+// EMBEDDINGS & VECTOR SEARCH
+// ==========================================
+
+model DocumentEmbedding {
+  id         String @id @default(cuid())
+  documentId String
+  chunkIndex Int
+  chunkText  String @db.Text
+  embedding  Json
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  // Relations
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId])
+  @@map("document_embeddings")
+}
+
+// ==========================================
+// COMPLIANCE MODELS
+// ==========================================
+
+model ComplianceRule {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @db.Text
+  category    String
+  jurisdiction String  @default("US")
+  rulePattern String   @db.Text
+  severity    RiskSeverity @default(MEDIUM)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  complianceChecks ComplianceCheck[]
+
+  @@index([category])
+  @@index([jurisdiction])
+  @@map("compliance_rules")
+}
+
+model ComplianceCheck {
+  id               String           @id @default(cuid())
+  documentId       String
+  userId           String
+  ruleId           String?
+  status           ComplianceStatus @default(PENDING)
+  matchedLaw       String?
+  details          String?          @db.Text
+  confidenceScore  Float?
+  aiAnalysis       String?          @db.Text
+  createdAt        DateTime         @default(now())
+
+  // Relations
+  document Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rule     ComplianceRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+
+  @@index([documentId])
+  @@index([userId])
+  @@index([status])
+  @@map("compliance_checks")
+}
+
+// ==========================================
+// CHAT MODELS
+// ==========================================
+
+model ChatSession {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String   @default("New Chat")
+  context   String?  @db.Text
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@index([userId])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String // 'user' | 'assistant'
+  content   String   @db.Text
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  // Relations
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("chat_messages")
+}
+
+// ==========================================
+// DOCUMENT DRAFTING
+// ==========================================
+
+model DraftedDocument {
+  id           String       @id @default(cuid())
+  userId       String
+  templateType DocumentType
+  title        String
+  content      String       @db.Text
+  parameters   Json?
+  version      Int          @default(1)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([templateType])
+  @@map("drafted_documents")
+}
+
+// ==========================================
+// AUDIT & SYSTEM MODELS
+// ==========================================
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  resource  String
+  resourceId String?
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
 }

@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     // Verify user still exists in database
     const user = await db.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, email: true, name: true }
+      select: { id: true, email: true, name: true, role: true }
     });
 
     if (!user) {

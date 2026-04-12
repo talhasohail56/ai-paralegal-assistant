@@ -46,10 +46,11 @@ export async function POST(request: NextRequest) {
 
     // Generate JWT token
     const token = jwt.sign(
-      { 
-        userId: user.id, 
+      {
+        userId: user.id,
         email: user.email,
-        name: user.name 
+        name: user.name,
+        role: user.role
       },
       process.env.JWT_SECRET || 'fallback-secret',
       { expiresIn: '7d' }
@@ -57,13 +58,14 @@ export async function POST(request: NextRequest) {
 
     // Set HTTP-only cookie
     const response = NextResponse.json(
-      { 
-        success: true, 
-        user: { 
-          id: user.id, 
-          email: user.email, 
-          name: user.name 
-        } 
+      {
+        success: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role
+        }
       },
       { status: 200 }
     );

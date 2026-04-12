@@ -5,11 +5,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from '@/contexts/ThemeContext';
-import { 
-  LayoutDashboard, 
-  MessageSquare, 
-  FileText, 
-  AlertTriangle, 
+import {
+  LayoutDashboard,
+  MessageSquare,
+  FileText,
+  AlertTriangle,
   GitCompare,
   Menu,
   X,
@@ -18,45 +18,77 @@ import {
   Brain,
   Shield,
   ChevronRight,
-  ChevronLeft
+  ChevronLeft,
+  Upload,
+  Search,
+  FilePlus,
+  Settings
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 const navigationItems = [
-  { 
-    id: 'dashboard', 
-    label: 'Dashboard', 
-    icon: LayoutDashboard, 
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    icon: LayoutDashboard,
     href: '/dashboard',
     badge: null
   },
-  { 
-    id: 'chat', 
-    label: 'AI Chat', 
-    icon: MessageSquare, 
+  {
+    id: 'documents',
+    label: 'Documents',
+    icon: Upload,
+    href: '/documents',
+    badge: null
+  },
+  {
+    id: 'chat',
+    label: 'AI Chat',
+    icon: MessageSquare,
     href: '/chat',
-    badge: 'New'
+    badge: null
   },
-  { 
-    id: 'sources', 
-    label: 'Sources', 
-    icon: FileText, 
+  {
+    id: 'search',
+    label: 'Legal Search',
+    icon: Search,
+    href: '/search',
+    badge: 'RAG'
+  },
+  {
+    id: 'drafts',
+    label: 'Draft Documents',
+    icon: FilePlus,
+    href: '/drafts',
+    badge: null
+  },
+  {
+    id: 'sources',
+    label: 'Sources',
+    icon: FileText,
     href: '/sources',
-    badge: '12'
+    badge: null
   },
-  { 
-    id: 'highlights', 
-    label: 'Highlights', 
-    icon: AlertTriangle, 
+  {
+    id: 'highlights',
+    label: 'Highlights',
+    icon: AlertTriangle,
     href: '/highlights',
-    badge: '7'
+    badge: null
   },
-  { 
-    id: 'diff', 
-    label: 'Document Diff', 
-    icon: GitCompare, 
+  {
+    id: 'diff',
+    label: 'Document Diff',
+    icon: GitCompare,
     href: '/diff',
+    badge: null
+  },
+  {
+    id: 'admin',
+    label: 'Admin Panel',
+    icon: Settings,
+    href: '/admin',
     badge: null
   }
 ];
