@@ -41,7 +41,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   };
 
   if (!mounted) {
-    return null; // Prevent hydration mismatch
+    return <div>{children}</div>; // Prevent hydration mismatch but still render
   }
 
   return (
@@ -54,7 +54,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (context === undefined) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    // Return default theme instead of throwing error
+    return {
+      theme: 'light' as Theme,
+      setTheme: () => {},
+      toggleTheme: () => {}
+    };
   }
   return context;
 }

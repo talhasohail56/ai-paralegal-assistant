@@ -212,7 +212,7 @@ export default function LoginPage() {
                         Email Address
                       </label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60 h-4 w-4" />
                         <Input
                           id="email"
                           type="email"
@@ -231,7 +231,7 @@ export default function LoginPage() {
                         Password
                       </label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60 h-4 w-4" />
                         <Input
                           id="password"
                           type={showPassword ? 'text' : 'password'}
@@ -245,7 +245,7 @@ export default function LoginPage() {
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 text-muted-foreground hover:bg-transparent"
+                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 text-white/60 hover:bg-transparent"
                           onClick={() => setShowPassword(!showPassword)}
                         >
                           {showPassword ? (
@@ -307,7 +307,7 @@ export default function LoginPage() {
                           required
                         />
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-white/70">
                         We sent a 6-digit code to <strong>{verificationEmail}</strong>
                       </p>
                     </div>
@@ -400,7 +400,7 @@ export default function LoginPage() {
                         <Sparkles className="w-4 h-4 text-blue-500" />
                         <span className="text-sm font-medium">New to AI Paralegal?</span>
                       </div>
-                      <div className="text-xs text-muted-foreground space-y-1">
+                      <div className="text-xs text-white/70 space-y-1">
                         <p>Create your account to get started with AI-powered legal analysis.</p>
                         <Button
                           variant="link"
@@ -422,7 +422,7 @@ export default function LoginPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-8 text-center text-muted-foreground text-xs"
+            className="mt-8 text-center text-white/60 text-xs"
           >
             &copy; {new Date().getFullYear()} AI Paralegal Assistant. All rights reserved.
           </motion.div>

@@ -1,6 +1,9 @@
-// Embedding service using Gemini's embedding API
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const EMBEDDING_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent';
+// Embedding service using OpenAI
+import OpenAI from 'openai';
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY || '',
+});
 
 export interface EmbeddingResult {
   embedding: number[];
@@ -9,44 +12,34 @@ export interface EmbeddingResult {
 }
 
 export async function generateEmbedding(text: string): Promise<number[]> {
-  const response = await fetch(`${EMBEDDING_API_URL}?key=${GEMINI_API_KEY}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'models/text-embedding-004',
-      content: {
-        parts: [{ text }],
-      },
-    }),
+  const response = await openai.embeddings.create({
+    model: 'text-embedding-3-small',
+    input: text,
   });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(`Embedding API error: ${response.status} - ${JSON.stringify(error)}`);
-  }
-
-  const data = await response.json();
-  return data.embedding.values;
+  return response.data[0].embedding;
 }
 
 export async function generateEmbeddings(chunks: string[]): Promise<EmbeddingResult[]> {
   const results: EmbeddingResult[] = [];
 
-  // Process in batches of 5 to avoid rate limits
-  const batchSize = 5;
+  // Process in batches of 20 (OpenAI supports batch embedding)
+  const batchSize = 20;
   for (let i = 0; i < chunks.length; i += batchSize) {
     const batch = chunks.slice(i, i + batchSize);
-    const batchResults = await Promise.all(
-      batch.map(async (chunk, idx) => {
-        const embedding = await generateEmbedding(chunk);
-        return {
-          embedding,
-          chunkText: chunk,
-          chunkIndex: i + idx,
-        };
-      })
-    );
-    results.push(...batchResults);
+
+    const response = await openai.embeddings.create({
+      model: 'text-embedding-3-small',
+      input: batch,
+    });
+
+    for (let j = 0; j < response.data.length; j++) {
+      results.push({
+        embedding: response.data[j].embedding,
+        chunkText: batch[j],
+        chunkIndex: i + j,
+      });
+    }
   }
 
   return results;

@@ -11,14 +11,10 @@ export async function GET() {
     // Test if we can query the database
     const userCount = await prisma.user.count();
     
-    // Test if we can create a simple query
-    const testQuery = await prisma.$queryRaw`SELECT 1 as test`;
-    
     return NextResponse.json({
       success: true,
       message: 'Database connection successful',
-      userCount,
-      testQuery,
+      userCount: Number(userCount),
       databaseUrl: process.env.DATABASE_URL ? 'Set' : 'Not set',
       timestamp: new Date().toISOString()
     });

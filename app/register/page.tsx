@@ -98,7 +98,7 @@ export default function RegisterPage() {
       }
 
       // Register user with OTP verification
-      const response = await fetch('/api/auth/register', {
+      const response = await fetch('/api/auth/verify-otp', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -186,7 +186,7 @@ export default function RegisterPage() {
                         Full Name
                       </label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                        <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60 h-4 w-4" />
                         <Input
                           id="name"
                           type="text"
@@ -205,7 +205,7 @@ export default function RegisterPage() {
                         Email Address
                       </label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60 h-4 w-4" />
                         <Input
                           id="email"
                           type="email"
@@ -224,7 +224,7 @@ export default function RegisterPage() {
                         Password
                       </label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60 h-4 w-4" />
                         <Input
                           id="password"
                           type={showPassword ? 'text' : 'password'}
@@ -238,7 +238,7 @@ export default function RegisterPage() {
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 text-muted-foreground hover:bg-transparent"
+                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 text-white/60 hover:bg-transparent"
                           onClick={() => setShowPassword(!showPassword)}
                         >
                           {showPassword ? (
@@ -256,7 +256,7 @@ export default function RegisterPage() {
                         Confirm Password
                       </label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60 h-4 w-4" />
                         <Input
                           id="confirmPassword"
                           type={showConfirmPassword ? 'text' : 'password'}
@@ -270,7 +270,7 @@ export default function RegisterPage() {
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 text-muted-foreground hover:bg-transparent"
+                          className="absolute right-2 top-1/2 transform -translate-y-1/2 h-7 w-7 text-white/60 hover:bg-transparent"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         >
                           {showConfirmPassword ? (
@@ -332,7 +332,7 @@ export default function RegisterPage() {
                           required
                         />
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-white/70">
                         We sent a 6-digit code to <strong>{email}</strong>
                       </p>
                     </div>
@@ -392,7 +392,7 @@ export default function RegisterPage() {
                       <Sparkles className="w-4 h-4 text-blue-500" />
                       <span className="text-sm font-medium">Already have an account?</span>
                     </div>
-                    <div className="text-xs text-muted-foreground space-y-1">
+                    <div className="text-xs text-white/70 space-y-1">
                       <p>Sign in to access your AI-powered legal analysis platform.</p>
                       <Button
                         variant="link"
@@ -413,7 +413,7 @@ export default function RegisterPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-8 text-center text-muted-foreground text-xs"
+            className="mt-8 text-center text-white/60 text-xs"
           >
             &copy; {new Date().getFullYear()} AI Paralegal Assistant. All rights reserved.
           </motion.div>
